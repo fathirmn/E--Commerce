@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracking #<%= order.id %> — TaxPro</title>
+  <% if (!['finished','cancelled'].includes(order.status)) { %>
+    <meta http-equiv="refresh" content="60">
+  <% } %>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: linear-gradient(135deg, #eef2ff 0%, #f5f7fa 100%); min-height: 100vh; color: #222; padding: 24px 16px; }
+    .nav { max-width: 880px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; color: #2c5aa0; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+    .nav a.back { color: #555; text-decoration: none; font-size: 0.92rem; }
+    .nav a.back:hover { color: #2c5aa0; }
+
+    .wrap { max-width: 880px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 36px; box-shadow: 0 20px 60px rgba(44,90,160,0.08); }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid #f0f2f7; margin-bottom: 24px; }
+    h1 { margin: 0; color: #1a1a2e; font-size: 1.8rem; font-weight: 700; }
+    .meta { color: #666; font-size: 0.95rem; margin-top: 6px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .finished-banner { margin: 8px 0 28px; padding: 32px; background: linear-gradient(135deg, #2c5aa0 0%, #1e4280 100%); color: #fff; border-radius: 16px; text-align: center; position: relative; overflow: hidden; }
+    .finished-banner .check { font-size: 3.5rem; margin-bottom: 8px; }
+    .finished-banner .big { font-size: 2.4rem; font-weight: 800; letter-spacing: 3px; margin: 0; }
+    .finished-banner .sub { opacity: 0.92; margin-top: 10px; font-size: 0.96rem; }
+    .confetti { position: absolute; width: 10px; height: 10px; opacity: 0.9; animation: fall 3.5s linear infinite; }
+
+    .cancel-banner { margin: 8px 0 28px; padding: 28px; background: linear-gradient(135deg, #c62828, #8d1d1d); color: #fff; border-radius: 16px; text-align: center; }
+    .cancel-banner .big { font-size: 1.8rem; font-weight: 800; letter-spacing: 2px; }
+
+    .timeline { position: relative; margin: 28px 0; padding-left: 40px; }
+    .timeline::before { content: ''; position: absolute; top: 10px; bottom: 10px; left: 16px; width: 3px; background: #e4e8ee; border-radius: 2px; }
+    .step { position: relative; padding: 8px 0 26px; }
+    .step::before { content: ''; position: absolute; left: -30px; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 3px solid #e4e8ee; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; color: transparent; }
+    .step.done::before { background: #2c5aa0; border-color: #2c5aa0; color: #fff; content: '✓'; font-weight: 700; line-height: 20px; text-align: center; }
+    .step.active::before { background: #ffc107; border-color: #ffc107; animation: pulse 1.5s ease-in-out infinite; }
+    .step .title { font-weight: 700; color: #333; font-size: 1.02rem; }
+    .step.done .title { color: #2c5aa0; }
+    .step.active .title { color: #b37400; }
+    .step .desc { color: #666; font-size: 0.92rem; margin-top: 4px; line-height: 1.5; }
+    .step .time { color: #999; font-size: 0.82rem; margin-top: 4px; }
+    .step .highlight-date { background: #fff8e1; padding: 2px 8px; border-radius: 4px; font-weight: 600; color: #8a6d00; }
+
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,193,7,0.6); } 50% { box-shadow: 0 0 0 10px rgba(255,193,7,0); } }
+    @keyframes fall { 0% { transform: translateY(-100px) rotate(0); } 100% { transform: translateY(500px) rotate(720deg); } }
+
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px; margin-top: 24px; padding-top: 24px; border-top: 1px dashed #e4e8ee; }
+    .info-grid .k { color: #888; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .info-grid .v { font-weight: 600; color: #222; margin-top: 2px; word-break: break-word; }
+
+    .admin-note { margin-top: 22px; padding: 16px 20px; background: #fff8e1; border-left: 4px solid #ffc107; border-radius: 8px; }
+    .admin-note .t { font-weight: 700; color: #856404; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+
+    .total-box { margin-top: 24px; padding: 20px 24px; background: linear-gradient(135deg, #f5f7fa, #eef2ff); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .total-box .lbl { color: #555; font-weight: 500; }
+    .total-box .amt { font-size: 1.6rem; font-weight: 800; color: #2c5aa0; }
+
+    .actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: all .2s; border: 0; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: #2c5aa0; color: #fff; }
+    .btn-primary:hover { background: #1e4280; }
+    .btn-outline { background: transparent; color: #2c5aa0; border: 2px solid #2c5aa0; }
+    .btn-outline:hover { background: #2c5aa0; color: #fff; }
+
+    .auto-refresh-hint { text-align: center; color: #999; font-size: 0.82rem; margin-top: 16px; }
+
+    .s-pending { background: #fff3cd; color: #856404; }
+    .s-wait { background: #d1ecf1; color: #0c5460; }
+    .s-paid { background: #d4edda; color: #155724; }
+    .s-meet { background: #e2d9f3; color: #4a2d8a; }
+    .s-progress { background: #ffe4c4; color: #8a4b00; }
+    .s-finished { background: #2c5aa0; color: #fff; }
+    .s-cancel { background: #f8d7da; color: #721c24; }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 24px 20px; border-radius: 14px; }
+      .info-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.4rem; }
+      .finished-banner .big { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <%
+    const statusOrder = ['pending','waiting verification','paid','meeting scheduled','in progress','finished'];
+    const idx = statusOrder.indexOf(order.status);
+    const isCancelled = order.status === 'cancelled';
+    const isFinished = order.status === 'finished';
+    function stepState(i) {
+      if (isCancelled) return '';
+      if (i < idx) return 'done';
+      if (i === idx) return isFinished ? 'done' : 'active';
+      return '';
+    }
+    const statusClass = ({
+      'pending': 's-pending',
+      'waiting verification': 's-wait',
+      'paid': 's-paid',
+      'meeting scheduled': 's-meet',
+      'in progress': 's-progress',
+      'finished': 's-finished',
+      'cancelled': 's-cancel',
+    })[order.status] || 's-pending';
+    const statusIcon = ({
+      'pending': 'fa-hourglass-start',
+      'waiting verification': 'fa-magnifying-glass-dollar',
+      'paid': 'fa-check-circle',
+      'meeting scheduled': 'fa-calendar-check',
+      'in progress': 'fa-gears',
+      'finished': 'fa-circle-check',
+      'cancelled': 'fa-ban',
+    })[order.status] || 'fa-circle';
+    function fmtDate(d) { return d ? new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) : '-'; }
+    function fmtDT(d) { return d ? new Date(d).toLocaleString('id-ID', { dateStyle:'long', timeStyle:'short' }) : '-'; }
+  %>
+
+  <div class="nav">
+    <a class="brand" href="/"><i class="fas fa-landmark"></i> Tax<strong>Pro</strong></a>
+    <a class="back" href="/track">🔍 Lacak order lain</a>
+  </div>
+
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Tracking Pesanan</h1>
+        <div class="meta">#<%= order.id %> &middot; <%= order.reference %> &middot; <%= order.packageName %></div>
+      </div>
+      <span class="status-pill <%= statusClass %>"><i class="fas <%= statusIcon %>"></i> <%= order.status %></span>
+    </div>
+
+    <% if (isFinished) { %>
+      <div class="finished-banner">
+        <% for (let i = 0; i < 20; i++) {
+          const colors = ['#ffd700','#ff6b9d','#4fc3f7','#81c784','#ffa726'];
+          const c = colors[i % colors.length];
+          const left = (i * 5 + 3) + '%';
+          const delay = (i * 0.15).toFixed(2) + 's';
+        %>
+          <span class="confetti" style="left: <%= left %>; background: <%= c %>; animation-delay: <%= delay %>;"></span>
+        <% } %>
+        <div class="check"><i class="fas fa-circle-check"></i></div>
+        <h2 class="big">FINISHED</h2>
+        <div class="sub">Layanan telah selesai dikerjakan pada <strong><%= fmtDT(order.finishedAt) %></strong></div>
+        <div class="sub">Terima kasih atas kepercayaan Anda 🙏</div>
+      </div>
+    <% } %>
+
+    <% if (isCancelled) { %>
+      <div class="cancel-banner">
+        <div style="font-size: 3rem;"><i class="fas fa-ban"></i></div>
+        <div class="big">CANCELLED</div>
+        <div style="opacity:.9; margin-top:8px;">Order ini telah dibatalkan.</div>
+      </div>
+    <% } %>
+
+    <div class="timeline">
+      <div class="step <%= stepState(0) %>">
+        <div class="title"><i class="fas fa-file-signature"></i> 1. Pesanan Dibuat</div>
+        <div class="desc">Order tercatat di sistem. Silakan lanjut ke instruksi pembayaran.</div>
+        <div class="time"><i class="far fa-clock"></i> <%= fmtDT(order.createdAt) %></div>
+      </div>
+
+      <div class="step <%= stepState(1) %>">
+        <div class="title"><i class="fas fa-magnifying-glass-dollar"></i> 2. Verifikasi Pembayaran</div>
+        <div class="desc">Bukti transfer sudah di-upload, tim kami sedang memverifikasi (maks. 1×24 jam kerja).</div>
+        <% if (order.confirmedAt) { %><div class="time"><i class="far fa-clock"></i> Upload bukti: <%= fmtDT(order.confirmedAt) %></div><% } %>
+      </div>
+
+      <div class="step <%= stepState(2) %>">
+        <div class="title"><i class="fas fa-check-circle"></i> 3. Pembayaran Diterima</div>
+        <div class="desc">Pembayaran dikonfirmasi. Tim kami akan menjadwalkan meeting awal.</div>
+      </div>
+
+      <div class="step <%= stepState(3) %>">
+        <div class="title"><i class="fas fa-calendar-check"></i> 4. Meeting Dijadwalkan</div>
+        <% if (order.meetingDate) { %>
+          <div class="desc">Meeting dijadwalkan pada <span class="highlight-date"><i class="far fa-calendar"></i> <%= fmtDate(order.meetingDate) %></span>. Mohon hadir tepat waktu.</div>
+        <% } else { %>
+          <div class="desc">Menunggu penjadwalan meeting dari tim kami.</div>
+        <% } %>
+      </div>
+
+      <div class="step <%= stepState(4) %>">
+        <div class="title"><i class="fas fa-gears"></i> 5. Proses Pengerjaan</div>
+        <% if (order.workStartDate || order.workEndDate) { %>
+          <div class="desc">Pengerjaan dijadwalkan <span class="highlight-date"><%= fmtDate(order.workStartDate) %></span> s/d <span class="highlight-date"><%= fmtDate(order.workEndDate) %></span>.</div>
+        <% } else { %>
+          <div class="desc">Menunggu penjadwalan pengerjaan.</div>
+        <% } %>
+      </div>
+
+      <div class="step <%= stepState(5) %>">
+        <div class="title"><i class="fas fa-circle-check"></i> 6. Selesai (Finished)</div>
+        <% if (isFinished) { %>
+          <div class="desc">Layanan telah tuntas diselesaikan. Dokumen akan dikirim via email.</div>
+          <div class="time"><i class="far fa-clock"></i> <%= fmtDT(order.finishedAt) %></div>
+        <% } else { %>
+          <div class="desc">Akan ditandai "Finished" setelah seluruh pengerjaan tuntas.</div>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (order.adminNote) { %>
+      <div class="admin-note">
+        <div class="t"><i class="fas fa-comment-dots"></i> Catatan dari Tim</div>
+        <div><%= order.adminNote %></div>
+      </div>
+    <% } %>
+
+    <div class="info-grid">
+      <div><div class="k">Nama</div><div class="v"><%= order.name %></div></div>
+      <div><div class="k">Email</div><div class="v"><%= order.email %></div></div>
+      <div><div class="k">Telepon</div><div class="v"><%= order.phone %></div></div>
+      <% if (order.npwp) { %><div><div class="k">NPWP</div><div class="v"><%= order.npwp %></div></div><% } %>
+      <div><div class="k">Paket</div><div class="v"><%= order.packageName %></div></div>
+      <div><div class="k">Referensi</div><div class="v"><%= order.reference %></div></div>
+    </div>
+
+    <div class="total-box">
+      <div class="lbl"><i class="fas fa-receipt"></i> Total Pembayaran</div>
+      <div class="amt">Rp <%= order.uniqueAmount.toLocaleString('id-ID') %></div>
+    </div>
+
+    <div class="actions">
+      <a href="/invoice/<%= order.id %>" class="btn btn-primary"><i class="fas fa-file-invoice"></i> Lihat Invoice</a>
+      <% if (order.status === 'pending') { %>
+        <a href="/payment/<%= order.id %>" class="btn btn-outline"><i class="fas fa-credit-card"></i> Lanjutkan Pembayaran</a>
+      <% } %>
+      <a href="/" class="btn btn-outline"><i class="fas fa-home"></i> Beranda</a>
+    </div>
+
+    <% if (!isFinished && !isCancelled) { %>
+      <div class="auto-refresh-hint"><i class="fas fa-arrows-rotate"></i> Halaman ini me-refresh otomatis setiap 60 detik</div>
+    <% } %>
+  </div>
+</body>
+</html>

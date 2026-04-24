@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="/" class="logo">
+        <i class="fas fa-landmark"></i>
+        <span>Tax<strong>Pro</strong></span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" class="<%= currentPage === 'home' ? 'active' : '' %>">Beranda</a></li>
+        <li><a href="/services" class="<%= currentPage === 'services' ? 'active' : '' %>">Layanan</a></li>
+        <li><a href="/calculator" class="<%= currentPage === 'calculator' ? 'active' : '' %>">Kalkulator Pajak</a></li>
+        <li><a href="/about" class="<%= currentPage === 'about' ? 'active' : '' %>">Tentang Kami</a></li>
+        <li><a href="/contact" class="<%= currentPage === 'contact' ? 'active' : '' %>">Hubungi Kami</a></li>
+        <li><a href="/track" class="<%= currentPage === 'track' ? 'active' : '' %>"><i class="fas fa-magnifying-glass"></i> Lacak</a></li>
+      </ul>
+    </div>
+  </nav>

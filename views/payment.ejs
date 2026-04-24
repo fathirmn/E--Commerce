@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pembayaran Order #<%= order.id %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .pay-container { max-width: 700px; margin: 40px auto; padding: 32px; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .order-info { background: #f5f7fa; padding: 16px; border-radius: 8px; margin-bottom: 24px; }
+    .order-info .label { color: #666; font-size: 0.9rem; }
+    .order-info .value { font-weight: 600; }
+    .amount-box { text-align: center; padding: 24px; background: #fff8e1; border: 2px dashed #ffc107; border-radius: 8px; margin: 24px 0; }
+    .amount-box .amount { font-size: 2rem; font-weight: 700; color: #2c5aa0; }
+    .amount-box small { display: block; margin-top: 8px; color: #856404; }
+    .bank-list { display: grid; gap: 12px; margin: 24px 0; }
+    .bank { padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
+    .bank-name { font-weight: 700; color: #2c5aa0; margin-bottom: 4px; }
+    .acc-no { font-family: monospace; font-size: 1.2rem; }
+    .upload-section { margin-top: 24px; padding-top: 24px; border-top: 2px solid #eee; }
+    .upload-section h3 { margin-top: 0; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 4px; font-weight: 600; }
+    .form-group input[type=file] { padding: 8px; border: 1px solid #ccc; border-radius: 6px; width: 100%; }
+    .btn-primary { display: inline-block; padding: 12px 24px; background: #2c5aa0; color: #fff; border: 0; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .ref-code { font-family: monospace; background: #eef; padding: 4px 8px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="pay-container">
+    <h1>Instruksi Pembayaran</h1>
+
+    <div class="order-info">
+      <div class="label">Order ID</div>
+      <div class="value">#<%= order.id %> &middot; Ref: <span class="ref-code"><%= order.reference %></span></div>
+      <div class="label" style="margin-top:12px">Paket</div>
+      <div class="value"><%= order.packageName %></div>
+      <div class="label" style="margin-top:12px">Atas Nama</div>
+      <div class="value"><%= order.name %></div>
+    </div>
+
+    <div class="amount-box">
+      <div class="label">Transfer sejumlah</div>
+      <div class="amount">Rp <%= order.uniqueAmount.toLocaleString('id-ID') %></div>
+      <small>3 digit terakhir adalah kode unik. Transfer harus tepat sesuai jumlah ini.</small>
+    </div>
+
+    <h3>Pilih Bank Tujuan</h3>
+    <div class="bank-list">
+      <% banks.forEach(b => { %>
+        <div class="bank">
+          <div class="bank-name"><%= b.name %></div>
+          <div class="acc-no"><%= b.accountNumber %></div>
+          <div>a.n. <%= b.accountName %></div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="upload-section">
+      <h3>Upload Bukti Transfer</h3>
+      <p>Setelah transfer, upload bukti (JPG/PNG/WEBP/PDF, max 5MB).</p>
+      <form action="/payment/<%= order.id %>/confirm" method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="proof">Bukti Transfer *</label>
+          <input type="file" id="proof" name="proof" accept="image/*,application/pdf" required>
+        </div>
+        <button type="submit" class="btn-primary">Konfirmasi Pembayaran</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

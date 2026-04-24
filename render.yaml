@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tax-service-website
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: NODE_VERSION
+        value: "18"
+    # Persistent disk agar data/orders.json & public/uploads/ tidak hilang saat deploy.
+    # Disk di Render berbayar (mulai $1/bulan). Hapus block ini jika mau full gratis,
+    # tapi data akan reset setiap deploy / restart.
+    disk:
+      name: data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

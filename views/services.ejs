@@ -1,0 +1,90 @@
+<%- include('partials/header') %>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Layanan Kami</h1>
+      <p>Solusi perpajakan lengkap untuk kebutuhan Anda</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="services-detail-grid">
+        <% services.forEach(service => { %>
+          <div class="service-detail-card">
+            <div class="service-detail-icon">
+              <i class="fas <%= service.icon %>"></i>
+            </div>
+            <h3><%= service.title %></h3>
+            <p><%= service.description %></p>
+            <ul class="service-features">
+              <% service.features.forEach(feature => { %>
+                <li><i class="fas fa-check-circle"></i> <%= feature %></li>
+              <% }) %>
+            </ul>
+            <a href="/order/<%= service.orderId %>" class="btn btn-primary btn-sm">Pesan / Beli</a>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section pricing-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Paket Layanan</h2>
+        <p>Pilih paket yang sesuai dengan kebutuhan Anda</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <h3>Personal</h3>
+            <div class="price">Rp 500K<span>/tahun</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fas fa-check"></i> Pelaporan SPT Pribadi</li>
+            <li><i class="fas fa-check"></i> Perhitungan PPh 21</li>
+            <li><i class="fas fa-check"></i> Konsultasi 1x</li>
+            <li><i class="fas fa-check"></i> E-Filing</li>
+            <li class="disabled"><i class="fas fa-times"></i> Tax Planning</li>
+            <li class="disabled"><i class="fas fa-times"></i> Pendampingan Pemeriksaan</li>
+          </ul>
+          <a href="/order/spt" class="btn btn-outline btn-block">Pilih Paket</a>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Populer</div>
+          <div class="pricing-header">
+            <h3>Bisnis</h3>
+            <div class="price">Rp 2.5Jt<span>/tahun</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fas fa-check"></i> Pelaporan SPT Badan</li>
+            <li><i class="fas fa-check"></i> Perhitungan Semua Pajak</li>
+            <li><i class="fas fa-check"></i> Konsultasi Unlimited</li>
+            <li><i class="fas fa-check"></i> E-Filing & E-Billing</li>
+            <li><i class="fas fa-check"></i> Tax Planning</li>
+            <li class="disabled"><i class="fas fa-times"></i> Pendampingan Pemeriksaan</li>
+          </ul>
+          <a href="/order/badan" class="btn btn-primary btn-block">Pilih Paket</a>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <h3>Enterprise</h3>
+            <div class="price">Rp 7.5Jt<span>/tahun</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fas fa-check"></i> Semua Layanan Bisnis</li>
+            <li><i class="fas fa-check"></i> Pembukuan Bulanan</li>
+            <li><i class="fas fa-check"></i> Laporan Keuangan</li>
+            <li><i class="fas fa-check"></i> Rekonsiliasi Fiskal</li>
+            <li><i class="fas fa-check"></i> Tax Planning Lanjutan</li>
+            <li><i class="fas fa-check"></i> Pendampingan Pemeriksaan</li>
+          </ul>
+          <a href="/order/audit" class="btn btn-outline btn-block">Pilih Paket</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

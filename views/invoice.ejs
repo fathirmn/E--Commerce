@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice #<%= order.id %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .inv-container { max-width: 700px; margin: 40px auto; padding: 40px; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .inv-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #2c5aa0; padding-bottom: 16px; margin-bottom: 24px; }
+    .inv-header h1 { margin: 0; color: #2c5aa0; }
+    .status-badge { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
+    .s-pending { background: #fff3cd; color: #856404; }
+    .s-wait { background: #d1ecf1; color: #0c5460; }
+    .s-paid { background: #d4edda; color: #155724; }
+    .s-meet { background: #e2d9f3; color: #4a2d8a; }
+    .s-progress { background: #ffe4c4; color: #8a4b00; }
+    .s-finished { background: #2c5aa0; color: #fff; }
+    .s-cancel { background: #f8d7da; color: #721c24; }
+    .track-cta { display: inline-block; margin-top: 16px; padding: 10px 18px; background: #2c5aa0; color: #fff; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .track-cta:hover { background: #1e4280; }
+    .row { display: grid; grid-template-columns: 200px 1fr; padding: 8px 0; border-bottom: 1px dashed #eee; }
+    .row .label { color: #666; }
+    .row .val { font-weight: 600; }
+    .total-box { margin-top: 24px; padding: 20px; background: #f5f7fa; border-radius: 8px; text-align: right; }
+    .total-box .amt { font-size: 1.8rem; font-weight: 700; color: #2c5aa0; }
+    .footer-note { margin-top: 32px; padding-top: 24px; border-top: 1px solid #eee; color: #666; font-size: 0.9rem; }
+    .proof-link { display: inline-block; margin-top: 8px; color: #2c5aa0; }
+  </style>
+</head>
+<body>
+  <div class="inv-container">
+    <div class="inv-header">
+      <div>
+        <h1>INVOICE</h1>
+        <div>#<%= order.id %> &middot; <%= order.reference %></div>
+      </div>
+      <%
+        const cls = ({
+          'pending': 's-pending',
+          'waiting verification': 's-wait',
+          'paid': 's-paid',
+          'meeting scheduled': 's-meet',
+          'in progress': 's-progress',
+          'finished': 's-finished',
+          'completed': 's-finished',
+          'cancelled': 's-cancel',
+        })[order.status] || 's-pending';
+      %>
+      <div class="status-badge <%= cls %>"><%= order.status %></div>
+    </div>
+
+    <div class="row"><div class="label">Nama</div><div class="val"><%= order.name %></div></div>
+    <div class="row"><div class="label">Email</div><div class="val"><%= order.email %></div></div>
+    <div class="row"><div class="label">Telepon</div><div class="val"><%= order.phone %></div></div>
+    <% if (order.npwp) { %>
+      <div class="row"><div class="label">NPWP</div><div class="val"><%= order.npwp %></div></div>
+    <% } %>
+    <div class="row"><div class="label">Paket</div><div class="val"><%= order.packageName %></div></div>
+    <div class="row"><div class="label">Tanggal Order</div><div class="val"><%= new Date(order.createdAt).toLocaleString('id-ID') %></div></div>
+    <% if (order.confirmedAt) { %>
+      <div class="row"><div class="label">Konfirmasi Bayar</div><div class="val"><%= new Date(order.confirmedAt).toLocaleString('id-ID') %></div></div>
+    <% } %>
+    <% if (order.proofPath) { %>
+      <div class="row"><div class="label">Bukti Transfer</div><div class="val"><a class="proof-link" href="<%= order.proofPath %>" target="_blank">Lihat bukti</a></div></div>
+    <% } %>
+
+    <div class="total-box">
+      <div>Total Tagihan</div>
+      <div class="amt">Rp <%= order.uniqueAmount.toLocaleString('id-ID') %></div>
+    </div>
+
+    <div class="footer-note">
+      <% if (order.status === 'waiting verification') { %>
+        Pembayaran sedang diverifikasi oleh tim kami. Anda akan menerima konfirmasi via email dalam 1x24 jam kerja.
+      <% } else if (order.status === 'paid') { %>
+        Pembayaran sudah diterima. Tim kami akan menjadwalkan meeting awal.
+      <% } else if (order.status === 'meeting scheduled') { %>
+        Meeting telah dijadwalkan<% if (order.meetingDate) { %> pada <strong><%= new Date(order.meetingDate + 'T00:00:00').toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' }) %></strong><% } %>.
+      <% } else if (order.status === 'in progress') { %>
+        Pengerjaan sedang berlangsung<% if (order.workStartDate || order.workEndDate) { %> (<%= order.workStartDate || '?' %> → <%= order.workEndDate || '?' %>)<% } %>.
+      <% } else if (order.status === 'finished' || order.status === 'completed') { %>
+        ✅ Layanan sudah selesai dikerjakan. Terima kasih atas kepercayaannya.
+      <% } else if (order.status === 'pending') { %>
+        Mohon segera lakukan pembayaran agar order dapat diproses.
+      <% } %>
+      <br><br>
+      <a class="track-cta" href="/track/<%= order.id %>">📍 Lihat Tracking Order</a>
+    </div>
+  </div>
+</body>
+</html>

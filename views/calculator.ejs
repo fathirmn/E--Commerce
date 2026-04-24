@@ -1,0 +1,73 @@
+<%- include('partials/header') %>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Kalkulator Pajak</h1>
+      <p>Hitung estimasi pajak Anda dengan mudah dan cepat</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="calculator-wrapper">
+        <div class="calculator-form">
+          <h2><i class="fas fa-calculator"></i> Hitung Pajak Anda</h2>
+          <div class="form-group">
+            <label for="taxType">Jenis Pajak</label>
+            <select id="taxType">
+              <option value="pph21">PPh Pasal 21 (Orang Pribadi)</option>
+              <option value="ppn">PPN (Pajak Pertambahan Nilai)</option>
+            </select>
+          </div>
+          <div id="statusGroup" class="form-group">
+            <label for="status">Status PTKP</label>
+            <select id="status">
+              <option value="TK0">TK/0 - Tidak Kawin, Tanpa Tanggungan</option>
+              <option value="TK1">TK/1 - Tidak Kawin, 1 Tanggungan</option>
+              <option value="TK2">TK/2 - Tidak Kawin, 2 Tanggungan</option>
+              <option value="TK3">TK/3 - Tidak Kawin, 3 Tanggungan</option>
+              <option value="K0">K/0 - Kawin, Tanpa Tanggungan</option>
+              <option value="K1">K/1 - Kawin, 1 Tanggungan</option>
+              <option value="K2">K/2 - Kawin, 2 Tanggungan</option>
+              <option value="K3">K/3 - Kawin, 3 Tanggungan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="income" id="incomeLabel">Penghasilan Bruto per Tahun (Rp)</label>
+            <input type="text" id="income" placeholder="Contoh: 120000000" oninput="formatNumber(this)">
+          </div>
+          <button class="btn btn-primary btn-block" onclick="calculateTax()">
+            <i class="fas fa-calculator"></i> Hitung Pajak
+          </button>
+        </div>
+        <div class="calculator-result" id="resultSection" style="display:none;">
+          <h2><i class="fas fa-receipt"></i> Hasil Perhitungan</h2>
+          <div id="resultContent"></div>
+        </div>
+      </div>
+
+      <div class="tax-info-section">
+        <h2>Informasi Tarif Pajak PPh 21</h2>
+        <div class="tax-table-wrapper">
+          <table class="tax-table">
+            <thead>
+              <tr>
+                <th>Lapisan Penghasilan Kena Pajak</th>
+                <th>Tarif</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Sampai dengan Rp 60.000.000</td><td>5%</td></tr>
+              <tr><td>Rp 60.000.000 - Rp 250.000.000</td><td>15%</td></tr>
+              <tr><td>Rp 250.000.000 - Rp 500.000.000</td><td>25%</td></tr>
+              <tr><td>Rp 500.000.000 - Rp 5.000.000.000</td><td>30%</td></tr>
+              <tr><td>Di atas Rp 5.000.000.000</td><td>35%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="disclaimer">* Perhitungan ini bersifat estimasi. Untuk perhitungan pajak yang akurat, silakan <a href="/contact">hubungi konsultan kami</a>.</p>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>
